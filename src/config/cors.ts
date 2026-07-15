@@ -9,6 +9,12 @@ export const corsConfig: CorsOptions = {
 
         const whitelist = [process.env.FRONTEND_URL]
 
+        console.log('--- CORS DEBUG ---')
+        console.log('Origin recibido:', JSON.stringify(origin))
+        console.log('Whitelist:', JSON.stringify(whitelist))
+        console.log('FRONTEND_URL raw:', JSON.stringify(process.env.FRONTEND_URL))
+        console.log('Coincide?:', whitelist.includes(origin))
+
         // Acepta cualquier preview deploy de tu proyecto en Vercel
         const isVercelPreview = /^https:\/\/real-distribuidor-frontend-[a-z0-9]+-bananeadin-codes-projects\.vercel\.app$/.test(origin)
 

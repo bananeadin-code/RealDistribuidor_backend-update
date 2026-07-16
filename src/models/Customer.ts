@@ -6,6 +6,7 @@ export interface ICustomer extends Document {
   email?:  string
   address?: string
   region?: Types.ObjectId | null
+  salesperson?: Types.ObjectId | null
   notes?:  string
   accessCode: string
 }
@@ -18,6 +19,7 @@ const CustomerSchema: Schema = new Schema(
     address: { type: String, default: '' },
     notes:   { type: String, default: '' },
     region: { type: Schema.Types.ObjectId, ref: 'Region', default: null },
+    salesperson: { type: Schema.Types.ObjectId, ref: 'Seller', default: null },
     accessCode: {
     type:    String,
     default: () => Math.floor(100000 + Math.random() * 900000).toString(),

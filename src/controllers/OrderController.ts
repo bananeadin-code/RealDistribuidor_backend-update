@@ -6,8 +6,8 @@ export class SaleController {
 
     static createSale = async (req: Request, res: Response) => {
       try {
-        const { customer, items, paymentMethod, notes, total, subtotal } = req.body
-      
+        const { customer, items, paymentMethod, notes, total, subtotal, seller, sellerName } = req.body
+
         const sale = new Order({
           customer: customer || null,
           items,
@@ -16,7 +16,9 @@ export class SaleController {
           paymentMethod,
           notes,
           status: 'pending',
-          source: 'admin',
+          source: seller ? 'seller' : 'admin',
+          seller:     seller ?? null,
+          sellerName: seller ? sellerName : '',
         })
         await sale.save()
         res.status(201).json(sale)
@@ -210,6 +212,7 @@ static getPendingOrders = async (req: Request, res: Response) => {
     const orders = await Order.find({ status: 'pending' })
       .populate('customer', '_id name')
       .populate('picker', '_id name')
+      .populate('seller', '_id name sellerNumber')
       .sort({ createdAt: -1 })
     res.json(orders)
   } catch (error) {
@@ -221,7 +224,7 @@ static getPendingOrders = async (req: Request, res: Response) => {
 // GET /api/orders/pending-count
 static getPendingCount = async (req: Request, res: Response) => {
   try {
-    const count = await Order.countDocuments({ status: 'pending', source: 'shop' })
+    const count = await Order.countDocuments({ status: 'pending', source: { $in: ['shop', 'seller'] } })
     res.json({ count })
   } catch (error) {
     res.status(500).json({ error: 'An error has occurred' })

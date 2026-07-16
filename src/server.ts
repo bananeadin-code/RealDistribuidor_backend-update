@@ -12,6 +12,7 @@ import supplierRouter from './routes/supplierRoutes'
 import purchaseRoutes from './routes/poRoutes'
 import customerRoutes from './routes/customerRoutes'
 import pickerRoutes from './routes/pickerRoutes'
+import sellerRoutes from './routes/sellerRoutes'
 
 dotenv.config()
 connectDB()
@@ -32,6 +33,7 @@ app.use('/api/suppliers', supplierRouter)
 app.use('/api/purchase-orders', purchaseRoutes)
 app.use('/api/customers', customerRoutes)
 app.use('/api/pickers', pickerRoutes)
+app.use('/api/sellers', sellerRoutes)
 
 
 export default app

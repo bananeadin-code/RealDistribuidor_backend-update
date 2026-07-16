@@ -25,10 +25,12 @@ export interface ISale extends Document {
   status:         SaleStatus
   notes?:         string
   deliveryExtraAmount?: number    // opcional, sumado al total al asignarlo (ej. cargo extra de delivery)
-  source:         'admin' | 'shop' // de dónde vino
+  source:         'admin' | 'shop' | 'seller' // de dónde vino
   picker?:        Types.ObjectId | null
   pickerName?:    string
   pickedAt?:      Date
+  seller?:        Types.ObjectId | null
+  sellerName?:    string
 }
 const SaleItemSchema = new Schema<ISaleItem>(
   {
@@ -56,10 +58,12 @@ const SaleSchema = new Schema<ISale>(
     status:        { type: String, enum: ['pending','fulfilled','completed','refunded','cancelled'], default: 'completed' },
     notes:         { type: String, default: '' },
     deliveryExtraAmount: { type: Number, default: 0 },
-    source:        { type: String, enum: ['admin','shop'], default: 'admin' },
+    source:        { type: String, enum: ['admin','shop','seller'], default: 'admin' },
     picker:        { type: Schema.Types.ObjectId, ref: 'Picker', default: null },
     pickerName:    { type: String, default: '' },
     pickedAt:      { type: Date },
+    seller:        { type: Schema.Types.ObjectId, ref: 'Seller', default: null },
+    sellerName:    { type: String, default: '' },
   },
   { timestamps: true }
 )

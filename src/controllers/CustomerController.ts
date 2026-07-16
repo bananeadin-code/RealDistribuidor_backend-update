@@ -1,14 +1,23 @@
 import type { Request, Response } from 'express'
 import Customer from '../models/Customer'
 
+// El form del frontend manda '' cuando no hay región/vendedor seleccionado —
+// Mongoose no puede castear '' a ObjectId, hay que normalizarlo a null.
+const sanitizeRefs = (body: Record<string, unknown>) => ({
+    ...body,
+    region:      body.region      || null,
+    salesperson: body.salesperson || null,
+})
+
 export class CustomerController {
     static createCustomer = async (req: Request, res: Response) => {
-        try {  
-            const customer = new Customer(req.body)
+        try {
+            const customer = new Customer(sanitizeRefs(req.body))
             await customer.save()
             res.send('Customer created')
         } catch (error) {
             console.log(error)
+            res.status(500).json({ error: 'An error has occurred' })
         }
     }
 
@@ -32,7 +41,7 @@ export class CustomerController {
     
         {
           $lookup: {
-            from:         'regions',       
+            from:         'regions',
             localField:   'region',
             foreignField: '_id',
             as:           'region',
@@ -41,10 +50,25 @@ export class CustomerController {
         {
           $unwind: {
             path: '$region',
-            preserveNullAndEmptyArrays: true,  
+            preserveNullAndEmptyArrays: true,
           },
         },
-    
+
+        {
+          $lookup: {
+            from:         'sellers',
+            localField:   'salesperson',
+            foreignField: '_id',
+            as:           'salesperson',
+          },
+        },
+        {
+          $unwind: {
+            path: '$salesperson',
+            preserveNullAndEmptyArrays: true,
+          },
+        },
+
         { $sort: { name: 1 } },
       ])
       res.json(customers)
@@ -59,16 +83,17 @@ export class CustomerController {
                  return res.status(404).json({error: error.message})
             }
 
-            await customer.updateOne(req.body)
+            await customer.updateOne(sanitizeRefs(req.body))
             res.send('Customer updated')
         } catch (error) {
             console.log(error)
+            res.status(500).json({ error: 'An error has occurred' })
         }
     }
 
     static deleteCustomer = async (req: Request, res: Response) => {
         const { id } = req.params
-        try {  
+        try {
             const customer = await Customer.findById(id)
             if(!customer) {
                 const error = new Error("Customer doesn't exists")
@@ -78,6 +103,7 @@ export class CustomerController {
             res.send('Customer deleted')
         } catch (error) {
             console.log(error)
+            res.status(500).json({ error: 'An error has occurred' })
         }
     }
 
